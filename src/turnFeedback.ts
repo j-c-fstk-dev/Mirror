@@ -1,0 +1,22 @@
+const messages = {
+  "missing-function": ["A função mirror não foi encontrada neste projeto Supabase. Publique a Edge Function mirror.", "The mirror function was not found in this Supabase project. Deploy the mirror Edge Function."],
+  "provider-unconfigured": ["Configure ZAI_API_KEY nos secrets da função mirror no Supabase.", "Set ZAI_API_KEY in the Supabase function secrets."],
+  "provider-key": ["A Z.ai recusou o acesso ao modelo. Confira a chave e as permissões na Z.ai.", "Z.ai denied access to the model. Check the key and its permissions."],
+  "provider-limit": ["A Z.ai atingiu um limite de uso. Aguarde e tente novamente.", "Z.ai reached a usage limit. Wait and try again."],
+  session: ["Sua sessão expirou. Entre novamente.", "Your session expired. Sign in again."],
+  revision: ["O espelho foi atualizado em outra solicitação. Confira a pergunta e tente novamente.", "Another request updated the mirror. Check the question and retry."],
+  network: ["O navegador não recebeu resposta da função mirror. Confira as invocações no Supabase e tente novamente.", "The browser received no response from mirror. Check Supabase invocations and retry."],
+  generic: ["O espelho não conseguiu concluir. Tente novamente.", "The mirror could not finish. Please try again."],
+};
+export function turnFeedback(code: string, en: boolean) {
+  const key = Object.hasOwn(messages, code) ? code as keyof typeof messages : "generic";
+  return messages[key][en ? 1 : 0];
+}
+
+export async function invocationCode(response?: Response) {
+  if (!response || typeof response.json !== "function") return "network";
+  const body = await response.json().catch(() => null);
+  if (response.status === 404) return "missing-function";
+  if (response.status === 401) return "session";
+  return typeof body?.error === "string" ? body.error : "generic";
+}
