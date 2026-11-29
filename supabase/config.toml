@@ -1,0 +1,5 @@
+project_id = "mirror"
+
+[functions.mirror]
+# The handler verifies the user's bearer token via Supabase Auth getUser().
+verify_jwt = false
