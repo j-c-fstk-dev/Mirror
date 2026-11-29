@@ -1,0 +1,147 @@
+.looking-glass {
+  isolation: isolate;
+  position: relative;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  background: radial-gradient(ellipse closest-side, #283e31, transparent);
+}
+.looking-glass img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: radial-gradient(
+    ellipse 55% 55% at center,
+    black 84%,
+    transparent 100%
+  );
+}
+.silvering {
+  position: absolute;
+  inset: 16% 19.4% 18.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: inset -0.3rem -0.6rem 1.1rem #02151180;
+}
+.haze {
+  position: absolute;
+  inset: -20%;
+  background-image: url("/art/vapor.webp");
+  background-size: 100% 100%;
+  mix-blend-mode: screen;
+}
+.haze.far {
+  opacity: 0.42;
+  animation: mist-deep 17s ease-in-out infinite alternate;
+}
+.haze.near {
+  opacity: 0.3;
+  filter: blur(1.5px);
+  animation: mist-close 10s ease-in-out infinite alternate;
+}
+.glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    118deg,
+    transparent 11%,
+    #d0f8da1c 17%,
+    transparent 26%,
+    transparent 80%,
+    #fff2
+  );
+}
+@keyframes mist-deep {
+  from {
+    transform: translate(-3%, 3%) rotate(-10deg);
+  }
+  to {
+    transform: translate(6%, -4%) rotate(8deg);
+  }
+}
+@keyframes mist-close {
+  from {
+    transform: scaleX(-1) translate(-7%, -3%) rotate(15deg);
+  }
+  to {
+    transform: scaleX(-1) translate(4%, 6%) rotate(-6deg);
+  }
+}
+.inscription {
+  position: absolute;
+  inset: 26% 23% 27%;
+  display: grid;
+  align-items: safe center;
+  text-align: center;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #918764 transparent;
+}
+.paper .inscription p {
+  margin: 0;
+  padding: 0.35rem 0.12rem;
+  font:
+    normal clamp(1.12rem, 4.7vw, 1.55rem)/1.3 Georgia,
+    serif;
+  color: #fff3d8;
+  text-shadow:
+    0 1px 4px #051512,
+    0 0 9px #051512;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.runes > span {
+  animation: condense-ink 0.42s ease-out both;
+  animation-delay: var(--unveil-delay);
+}
+@keyframes condense-ink {
+  from {
+    opacity: 0;
+    text-shadow: 0 0 0.7em #fff8be;
+  }
+  55% {
+    color: #fff6cf;
+    text-shadow: 0 0 0.22em #ffe9a4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.interview-stage {
+  text-align: center;
+  background: radial-gradient(ellipse closest-side, #31473b60, transparent);
+}
+.interview-stage > small {
+  display: block;
+  color: #d0c7ab;
+  margin: 1rem auto 0.4rem;
+  max-width: 38ch;
+}
+.interview-stage .looking-glass {
+  width: min(100%, 24rem);
+}
+.thread .assistant {
+  background: linear-gradient(125deg, #304a3e, #1c302b 75%);
+  border-left: 2px solid #bfa573;
+}
+@media (max-width: 650px) {
+  .landing .looking-glass {
+    grid-row: 1;
+    width: min(60vw, 15rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .haze,
+  .runes > span {
+    animation: none !important;
+  }
+}

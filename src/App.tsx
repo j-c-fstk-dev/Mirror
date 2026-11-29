@@ -1,18 +1,8 @@
+import { LookingGlass } from "./LookingGlass";
 import { Entry } from "./Entry";
 import { Room } from "./Room";
 import type { Locale } from "./main";
 import "./portal.css";
-export function Glass() {
-  return (
-    <div className="alcove" aria-hidden="true">
-      <div className="glass">
-        <i />
-        <span>✧</span>
-      </div>
-      <div className="plinth" />
-    </div>
-  );
-}
 export function App({ locale }: { locale: Locale }) {
   const en = locale === "en",
     path = location.pathname;
@@ -72,7 +62,7 @@ export function App({ locale }: { locale: Locale }) {
           </a>{" "}
           <a href="/demo">{en ? "Try the demo" : "Testar demonstração"}</a>
         </section>
-        <Glass />
+        <LookingGlass />
       </main>
       <footer>
         <span>Mirror</span>

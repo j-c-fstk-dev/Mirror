@@ -1,3 +1,4 @@
+import { LookingGlass, MirrorWords } from "./LookingGlass";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { db } from "./backend";
 import { opening, type State } from "../supabase/functions/_shared/engine";
@@ -13,6 +14,7 @@ export function Room({ locale }: { locale: Locale }) {
     [text, edit] = useState(""),
     [busy, wait] = useState(false),
     [error, report] = useState("");
+  const [newReply, setNewReply] = useState<number | null>(null);
   const pending = useRef<{ signature: string; id: string } | null>(null);
   const load = useCallback(async () => {
     if (demo) {
@@ -88,6 +90,11 @@ export function Room({ locale }: { locale: Locale }) {
         location.replace("/");
         return;
       }
+      setNewReply(
+        action === "chat" || action === "synchronize"
+          ? data.state.messages.length - 1
+          : null,
+      );
       show(data);
       edit("");
       pending.current = null;
@@ -143,8 +150,7 @@ export function Room({ locale }: { locale: Locale }) {
       {!row && !error && <p role="status">{en ? "Opening…" : "Abrindo…"}</p>}
       {state?.phase === "interview" && (
         <>
-          <div className="prompt">
-            <span>✧</span>
+          <div className="interview-stage">
             {!state.answers.length && (
               <small>
                 {en
@@ -152,7 +158,7 @@ export function Room({ locale }: { locale: Locale }) {
                   : "Eu sou o espelho. Me conte sobre a vida que você deseja encontrar."}
               </small>
             )}
-            <p key={state.question}>{state.question ?? opening(locale)}</p>
+            <LookingGlass question={state.question ?? opening(locale)} />
           </div>
           <form
             onSubmit={(e) => {
@@ -241,7 +247,13 @@ export function Room({ locale }: { locale: Locale }) {
                       ? "Future self"
                       : "Eu do futuro"}
                 </small>
-                <p>{m.text}</p>
+                <p>
+                  {m.role === "assistant" && i === newReply ? (
+                    <MirrorWords text={m.text} />
+                  ) : (
+                    m.text
+                  )}
+                </p>
               </article>
             ))}
           </div>

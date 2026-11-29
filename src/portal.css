@@ -106,63 +106,6 @@ h1 em {
   margin: 1rem 0;
   font-weight: 600;
 }
-.alcove {
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 3rem 0;
-  background: radial-gradient(ellipse, #6a7f6947, transparent 65%);
-}
-.glass {
-  position: relative;
-  overflow: hidden;
-  width: min(68%, 300px);
-  aspect-ratio: 0.62;
-  border-radius: 50% 50% 43% 43%;
-  border: 6px double #c3a56f;
-  outline: 1px solid #88724b;
-  outline-offset: 6px;
-  box-shadow:
-    inset 0 0 28px #0b1715,
-    0 20px 36px #08130e88;
-  background: radial-gradient(
-    ellipse at 40% 35%,
-    #96a696,
-    #405950 45%,
-    #152c28 80%
-  );
-  display: grid;
-  place-items: center;
-}
-.glass i {
-  position: absolute;
-  inset: -30%;
-  background: repeating-radial-gradient(
-    ellipse at 18% 45%,
-    transparent 0 16%,
-    #d9d9b94a 28%,
-    transparent 40%
-  );
-  filter: blur(14px);
-  animation: mist 12s ease-in-out infinite alternate;
-}
-.glass span {
-  font-size: 3.5rem;
-  color: #eee6c8;
-  z-index: 1;
-}
-.plinth {
-  width: 80%;
-  height: 10px;
-  background: radial-gradient(ellipse, #c6ba9466, transparent 68%);
-  margin-top: 20px;
-}
-@keyframes mist {
-  to {
-    transform: translate(12%, 8%) rotate(24deg);
-  }
-}
 footer {
   border-top: 1px solid #526252;
   border-bottom: 0;
@@ -211,13 +154,6 @@ button:hover,
     gap: 0;
     padding: 2rem 0;
   }
-  .landing .alcove {
-    grid-row: 1;
-    padding: 1rem;
-  }
-  .glass {
-    width: 115px;
-  }
   .star {
     display: none;
   }
@@ -238,22 +174,6 @@ button:hover,
     animation: none !important;
     scroll-behavior: auto !important;
   }
-}
-.prompt {
-  padding: 2rem;
-  text-align: center;
-  border: 4px double #a99260;
-  border-radius: 48% 48% 12px 12px;
-  background: radial-gradient(ellipse at 40% 25%, #4d695b, #1d302b 75%);
-}
-.prompt span {
-  font-size: 2rem;
-  color: #d4ba86;
-}
-.prompt p {
-  font:
-    1.5rem/1.5 Georgia,
-    serif;
 }
 textarea {
   display: block;
@@ -308,9 +228,7 @@ select {
   font-size: 2rem;
   animation: glow 1.8s ease-in-out infinite alternate;
 }
-.prompt p {
-  animation: reveal 0.55s ease-out both;
-}
+
 @keyframes glow {
   to {
     filter: drop-shadow(0 0 12px #f3dfb2);
