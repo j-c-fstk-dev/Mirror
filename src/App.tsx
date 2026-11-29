@@ -42,7 +42,7 @@ export function App({ locale }: { locale: Locale }) {
       </main>
     );
   }
-  if (["/mirror", "/chat", "/settings"].includes(path))
+  if (["/demo", "/mirror", "/chat", "/settings"].includes(path))
     return <Room locale={locale} />;
   if (path === "/enter")
     return (
@@ -69,12 +69,16 @@ export function App({ locale }: { locale: Locale }) {
           </p>
           <a className="cta" href="/enter">
             {en ? "Enter the mirror" : "Entrar no espelho"} <span>↗</span>
-          </a>
+          </a>{" "}
+          <a href="/demo">{en ? "Try the demo" : "Testar demonstração"}</a>
         </section>
         <Glass />
       </main>
       <footer>
         <span>Mirror</span>
+        <a href="https://github.com/j-c-fstk-dev/Mirror">
+          {en ? "Source code" : "Código-fonte"}
+        </a>
         <a href="/terms">{en ? "Terms" : "Termos"}</a>
         <a href="/privacy">{en ? "Privacy" : "Privacidade"}</a>
       </footer>

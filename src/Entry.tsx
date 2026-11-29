@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { startPreview } from "./Preview";
 import { db, TERMS } from "./backend";
 import type { Locale } from "./main";
 export function Entry({ locale }: { locale: Locale }) {
@@ -46,59 +45,67 @@ export function Entry({ locale }: { locale: Locale }) {
   const [signed, setSigned] = useState(false);
   useSession(setSigned);
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void enter();
-      }}
-    >
-      {!signed && (
-        <label>
-          E-mail{" "}
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-      )}
-      <label>
-        <input
-          type="checkbox"
-          checked={accepted}
-          onChange={(e) => accept(e.target.checked)}
-        />{" "}
-        {en ? "I have read the" : "Li os"}{" "}
-        <a href="/terms">{en ? "terms" : "termos"}</a> {en ? "and" : "e"}{" "}
-        <a href="/privacy">{en ? "privacy notice" : "aviso de privacidade"}</a>.
-      </label>
-      <button disabled={!db || !accepted || busy}>
-        {signed
-          ? en
-            ? "Continue"
-            : "Continuar"
-          : en
-            ? "Send sign-in link"
-            : "Enviar link de acesso"}
-      </button>
-      {!db && (
-        <p>
+    <>
+      <section>
+        {" "}
+        <a className="cta" href="/demo">
+          {en ? "Try a scripted preview" : "Testar demonstração guiada"}
+        </a>
+        <small>
           {en
-            ? "Account access awaits Supabase configuration."
-            : "O acesso por conta aguarda a configuração do Supabase."}
-        </p>
-      )}
-      <button type="button" disabled={!accepted} onClick={startPreview}>
-        {en ? "Try a scripted preview" : "Testar demonstração guiada"}
-      </button>
-      <small>
-        {en
-          ? "Simulated answers, stored only in this tab. Use fictional details."
-          : "Respostas simuladas, salvas só nesta aba. Use detalhes fictícios."}
-      </small>
-      <p role="status">{message}</p>
-    </form>
+            ? "Simulated answers, stored only in this tab. Use fictional details."
+            : "Respostas simuladas, salvas só nesta aba. Use detalhes fictícios."}
+        </small>
+      </section>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void enter();
+        }}
+      >
+        {!signed && (
+          <label>
+            E-mail{" "}
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+        )}
+        <label>
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={(e) => accept(e.target.checked)}
+          />{" "}
+          {en ? "I have read the" : "Li os"}{" "}
+          <a href="/terms">{en ? "terms" : "termos"}</a> {en ? "and" : "e"}{" "}
+          <a href="/privacy">
+            {en ? "privacy notice" : "aviso de privacidade"}
+          </a>
+          .
+        </label>
+        <button disabled={!db || !accepted || busy}>
+          {signed
+            ? en
+              ? "Continue"
+              : "Continuar"
+            : en
+              ? "Send sign-in link"
+              : "Enviar link de acesso"}
+        </button>
+        {!db && (
+          <p>
+            {en
+              ? "Account access awaits Supabase configuration."
+              : "O acesso por conta aguarda a configuração do Supabase."}
+          </p>
+        )}
+        <p role="status">{message}</p>
+      </form>
+    </>
   );
 }
 import { useEffect } from "react";
