@@ -1,3 +1,4 @@
+import { invocationCode, turnFeedback } from "./turnFeedback";
 import { LookingGlass, MirrorWords } from "./LookingGlass";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { db } from "./backend";
@@ -15,6 +16,7 @@ export function Room({ locale }: { locale: Locale }) {
     [busy, wait] = useState(false),
     [error, report] = useState("");
   const [newReply, setNewReply] = useState<number | null>(null);
+  const questionView = useRef<HTMLDivElement>(null);
   const pending = useRef<{ signature: string; id: string } | null>(null);
   const load = useCallback(async () => {
     if (demo) {
@@ -79,11 +81,11 @@ export function Room({ locale }: { locale: Locale }) {
       }
       const { data, error } = demo
         ? { data: await previewTurn(body), error: null }
-        : await db!.functions.invoke("mirror", { body });
+        : await db!.functions.invoke("mirror", { body, timeout: 60000 });
       if (error) {
-        const body = await error.context?.json?.().catch(() => null);
-        if (body?.error === "revision") await load();
-        throw Error(body?.error ?? "network");
+        const code = await invocationCode(error.context);
+        if (code === "revision") await load();
+        throw Error(code);
       }
       if (data.deleted) {
         await db?.auth.signOut({ scope: "local" });
@@ -96,6 +98,9 @@ export function Room({ locale }: { locale: Locale }) {
           : null,
       );
       show(data);
+      if (action === "answer" || action === "skip") {
+        requestAnimationFrame(() => questionView.current?.scrollIntoView({ block: "center" }));
+      }
       edit("");
       pending.current = null;
     } catch (e) {
@@ -135,22 +140,11 @@ export function Room({ locale }: { locale: Locale }) {
             : "Demonstração simulada · apenas nesta aba"}
         </small>
       )}
-      {error && (
-        <p role="alert">
-          {error === "provider-unconfigured"
-            ? en
-              ? "The server still needs its Z.ai key."
-              : "O servidor ainda precisa da chave Z.ai."
-            : en
-              ? "Could not complete. Your draft is here. Try again."
-              : "Não foi possível concluir. Seu rascunho está aqui. Tente novamente."}{" "}
-          {!row && <button onClick={load}>↻</button>}
-        </p>
-      )}
+      {error && state?.phase !== "interview" && <p role="alert">{turnFeedback(error,en)} {!row && <button onClick={load}>↻</button>}</p>}
       {!row && !error && <p role="status">{en ? "Opening…" : "Abrindo…"}</p>}
       {state?.phase === "interview" && (
         <>
-          <div className="interview-stage">
+          <div className="interview-stage" ref={questionView}>
             {!state.answers.length && (
               <small>
                 {en
@@ -169,6 +163,7 @@ export function Room({ locale }: { locale: Locale }) {
             <label>
               {en ? "Your answer" : "Sua resposta"}
               <textarea
+                readOnly={busy}
                 required
                 maxLength={6000}
                 value={text}
@@ -176,8 +171,9 @@ export function Room({ locale }: { locale: Locale }) {
               />
             </label>
             <button disabled={busy || !text.trim()}>
-              {en ? "Answer" : "Responder"}
+              {busy ? (en ? "Waiting for the mirror…" : "Aguardando o espelho…") : (en ? "Answer" : "Responder")}
             </button>
+            {error && <p role="alert">{turnFeedback(error,en)} {en ? "Your draft is still here." : "Sua resposta continua no campo."}</p>}
           </form>
           <div className="actions">
             <button disabled={busy} onClick={() => send("skip", "")}>

@@ -30,6 +30,8 @@ async function generate(instruction: string, data: unknown) {
       }),
     },
   );
+  if ([401,403].includes(response.status)) throw Error("provider-key");
+  if (response.status === 429) throw Error("provider-limit");
   if (!response.ok) throw Error("provider-unavailable");
   const text = (await response.json()).choices?.[0]?.message?.content;
   if (typeof text !== "string" || !text.trim())
@@ -101,7 +103,7 @@ Deno.serve(async (req) => {
     return json(
       {
         error:
-          code === "provider-unconfigured" ? code : "temporarily-unavailable",
+          ["provider-unconfigured","provider-key","provider-limit"].includes(code) ? code : "temporarily-unavailable",
       },
       503,
     );
