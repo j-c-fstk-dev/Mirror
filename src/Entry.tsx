@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { entryError } from "./entryError";
+import { useEffect, useState } from "react";
 import { db, TERMS } from "./backend";
 import type { Locale } from "./main";
 export function Entry({ locale }: { locale: Locale }) {
@@ -11,9 +12,12 @@ export function Entry({ locale }: { locale: Locale }) {
     if (!accepted || !db) return;
     wait(true);
     tell("");
+    let stage: "session" | "profile" | "email" = "session";
     try {
-      const { data, error } = await db.auth.getUser();
-      if (!error && data.user) {
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+      if (data.session) {
+        stage = "profile";
         const { error: saveError } = await db.rpc("enter_mirror", {
           language: locale,
           terms: TERMS,
@@ -22,6 +26,12 @@ export function Entry({ locale }: { locale: Locale }) {
         location.assign("/mirror");
         return;
       }
+      if (signed || !email.trim()) {
+        setSigned(false);
+        tell(en ? "Request a new sign-in link." : "Solicite um novo link de acesso.");
+        return;
+      }
+      stage = "email";
       const { error: sendError } = await db.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: location.origin + "/enter" },
@@ -32,12 +42,8 @@ export function Entry({ locale }: { locale: Locale }) {
           ? "Open the link in your email, then continue here."
           : "Abra o link no seu e-mail e continue aqui.",
       );
-    } catch {
-      tell(
-        en
-          ? "Could not enter. Check your connection and try again."
-          : "Não foi possível entrar. Confira a conexão e tente novamente.",
-      );
+    } catch (err) {
+      tell(entryError(err, stage, en));
     } finally {
       wait(false);
     }
@@ -108,7 +114,6 @@ export function Entry({ locale }: { locale: Locale }) {
     </>
   );
 }
-import { useEffect } from "react";
 function useSession(update: (value: boolean) => void) {
   useEffect(() => {
     const sub = db?.auth.onAuthStateChange((_event, session) =>
