@@ -3,16 +3,12 @@ import { db } from "./backend";
 import { opening, type State } from "../supabase/functions/_shared/engine";
 import type { Locale } from "./main";
 import { Memories } from "./Memories";
-import {
-  previewAllowed,
-  previewRow,
-  previewTurn,
-  clearPreview,
-} from "./Preview";
+import { previewRow, previewTurn, clearPreview } from "./Preview";
 export function Room({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const demo =
-    new URLSearchParams(location.search).has("preview") && previewAllowed();
+    location.pathname === "/demo" ||
+    new URLSearchParams(location.search).get("preview") === "1";
   const [row, show] = useState<{ state: State; revision: number } | null>(null),
     [text, edit] = useState(""),
     [busy, wait] = useState(false),

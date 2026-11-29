@@ -5,12 +5,6 @@ import {
   type Answer,
 } from "../supabase/functions/_shared/engine";
 const key = "mirror-preview-v1";
-export const previewAllowed = () =>
-  sessionStorage.getItem("mirror-preview-open") === "yes";
-export function startPreview() {
-  sessionStorage.setItem("mirror-preview-open", "yes");
-  location.assign("/mirror?preview=1");
-}
 export function clearPreview() {
   sessionStorage.removeItem(key);
   sessionStorage.removeItem("mirror-preview-open");
