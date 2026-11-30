@@ -1,4 +1,4 @@
-import { invocationCode, turnFeedback } from "./turnFeedback";
+import { invocationCode, turnFeedback, retryOverload } from "./turnFeedback";
 import { LookingGlass, MirrorWords } from "./LookingGlass";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { db } from "./backend";
@@ -15,6 +15,7 @@ export function Room({ locale }: { locale: Locale }) {
     [text, edit] = useState(""),
     [busy, wait] = useState(false),
     [error, report] = useState("");
+  const [retrying, setRetrying] = useState(false);
   const [newReply, setNewReply] = useState<number | null>(null);
   const questionView = useRef<HTMLDivElement>(null);
   const pending = useRef<{ signature: string; id: string } | null>(null);
@@ -79,14 +80,19 @@ export function Room({ locale }: { locale: Locale }) {
         location.assign("/");
         return;
       }
-      const { data, error } = demo
-        ? { data: await previewTurn(body), error: null }
-        : await db!.functions.invoke(import.meta.env.VITE_MIRROR_FUNCTION_NAME || "mirror", { body, timeout: 60000 });
-      if (error) {
-        const code = await invocationCode(error.context);
-        if (code === "revision") await load();
-        throw Error(code);
-      }
+      const invoke = async () => {
+        const {data, error} = await db!.functions.invoke(import.meta.env.VITE_MIRROR_FUNCTION_NAME || "mirror", { body, timeout: 60000 });
+        if (error) {
+          const code = await invocationCode(error.context);
+          if (code === "revision") await load();
+          throw Error(code);
+        }
+        return data;
+      };
+      const data = demo ? await previewTurn(body) : await retryOverload(invoke, async () => {
+        setRetrying(true);
+        await new Promise(resolve => setTimeout(resolve, 5000 + Math.random() * 3000));
+      });
       if (data.deleted) {
         await db?.auth.signOut({ scope: "local" });
         location.replace("/");
@@ -106,6 +112,7 @@ export function Room({ locale }: { locale: Locale }) {
     } catch (e) {
       report(e instanceof Error ? e.message : "network");
     } finally {
+      setRetrying(false);
       wait(false);
     }
   }
@@ -274,7 +281,8 @@ export function Room({ locale }: { locale: Locale }) {
           <Memories state={state} en={en} busy={busy} send={send} />
         </section>
       )}
-      {busy && (
+      {retrying && <p role="status">{en ? "Z.ai is busy. Trying your message once more…" : "A Z.ai está ocupada. Tentando sua resposta mais uma vez…"}</p>}
+      {busy && !retrying && (
         <div role="status" className="sync">
           <span aria-hidden="true">✧</span>
           {state?.phase === "review"
