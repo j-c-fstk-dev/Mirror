@@ -9,6 +9,19 @@ const messages = {
   generic: ["O espelho não conseguiu concluir. Tente novamente.", "The mirror could not finish. Please try again."],
 };
 export function turnFeedback(code: string, en: boolean) {
+  const limit = /^provider-limit:(\d{4})$/.exec(code);
+  if (limit) {
+    const explanations: Record<string, [string, string]> = {
+      "1113": ["Confira o saldo ou pacote disponível na conta Z.ai.", "Check the balance or resource package in Z.ai."],
+      "1302": ["A frequência de chamadas atingiu o limite. Aguarde antes de reenviar.", "Request rate limit reached. Wait before resending."],
+      "1305": ["O serviço está temporariamente sobrecarregado. Tente mais tarde.", "The service is overloaded. Try again later."],
+      "1308": ["Confira no painel da Z.ai quando a cota do período será renovada.", "Check the quota reset time in Z.ai."],
+      "1310": ["A cota semanal ou mensal se esgotou. Consulte a renovação no painel.", "Weekly or monthly quota exhausted. Check the reset time."],
+      "1311": ["O plano atual não inclui esse modelo.", "The current plan does not include this model."],
+    };
+    const detail = explanations[limit[1]] ?? ["Consulte este código no painel da Z.ai.", "Check this code with Z.ai."];
+    return `Z.ai (${limit[1]}): ${detail[en ? 1 : 0]}`;
+  }
   const key = Object.hasOwn(messages, code) ? code as keyof typeof messages : "generic";
   return messages[key][en ? 1 : 0];
 }
@@ -18,5 +31,8 @@ export async function invocationCode(response?: Response) {
   const body = await response.json().catch(() => null);
   if (response.status === 404) return "missing-function";
   if (response.status === 401) return "session";
+  if (body?.error === "provider-limit" && /^\d{4}$/.test(String(body.providerCode))) {
+    return "provider-limit:" + body.providerCode;
+  }
   return typeof body?.error === "string" ? body.error : "generic";
 }
