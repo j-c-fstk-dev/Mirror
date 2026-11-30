@@ -81,7 +81,7 @@ export function Room({ locale }: { locale: Locale }) {
       }
       const { data, error } = demo
         ? { data: await previewTurn(body), error: null }
-        : await db!.functions.invoke("mirror", { body, timeout: 60000 });
+        : await db!.functions.invoke(import.meta.env.VITE_MIRROR_FUNCTION_NAME || "mirror", { body, timeout: 60000 });
       if (error) {
         const code = await invocationCode(error.context);
         if (code === "revision") await load();
