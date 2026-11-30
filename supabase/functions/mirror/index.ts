@@ -8,6 +8,11 @@ const headers = {
 };
 const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status, headers });
+class ProviderLimit extends Error {
+  constructor(readonly providerCode: string) {
+    super("provider-limit");
+  }
+}
 async function generate(instruction: string, data: unknown) {
   const key = Deno.env.get("ZAI_API_KEY");
   if (!key) throw Error("provider-unconfigured");
@@ -31,7 +36,11 @@ async function generate(instruction: string, data: unknown) {
     },
   );
   if ([401,403].includes(response.status)) throw Error("provider-key");
-  if (response.status === 429) throw Error("provider-limit");
+  if (response.status === 429) {
+    const body = await response.json().catch(() => null);
+    const code = String(body?.error?.code ?? "");
+    throw new ProviderLimit(/^\d{4}$/.test(code) ? code : "");
+  }
   if (!response.ok) throw Error("provider-unavailable");
   const text = (await response.json()).choices?.[0]?.message?.content;
   if (typeof text !== "string" || !text.trim())
@@ -97,6 +106,10 @@ Deno.serve(async (req) => {
     if (!saved) return json({ error: "revision" }, 409);
     return json(saved);
   } catch (err) {
+    if (err instanceof ProviderLimit) {
+      console.warn("Z.ai HTTP 429", err.providerCode || "unknown");
+      return json({ error: "provider-limit", providerCode: err.providerCode }, 429);
+    }
     const code = err instanceof Error ? err.message : "unknown";
     if (["unknown-action", "phase", "input"].includes(code))
       return json({ error: code }, 400);
