@@ -36,3 +36,13 @@ export async function invocationCode(response?: Response) {
   }
   return typeof body?.error === "string" ? body.error : "generic";
 }
+
+export async function retryOverload<T>(attempt: () => Promise<T>, pause: () => Promise<void>): Promise<T> {
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== "provider-limit:1305") throw error;
+    await pause();
+    return attempt();
+  }
+}
