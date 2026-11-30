@@ -4,3 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# URL slug of the Edge Function deployed for the production site.
+[context.production.environment]
+  VITE_MIRROR_FUNCTION_NAME = "quick-processor"
